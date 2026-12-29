@@ -1,4 +1,4 @@
-export function escapeHtml(value) {
+export function escapeHtml(value: unknown): string {
   return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -7,7 +7,7 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-export function formatTraitLabel(trait) {
+export function formatTraitLabel(trait: unknown): string {
   return String(trait)
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/[_-]+/g, " ")
