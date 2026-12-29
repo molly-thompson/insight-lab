@@ -35,7 +35,7 @@ export function QuestionCard({
     <Card className="insight-glass-card w-full max-w-3xl rounded-3xl border border-border p-2 text-left sm:p-4">
       <CardHeader className="gap-2">
         <CardTitle className="font-heading text-2xl font-bold text-foreground">
-          Question {questionNumber}
+          <h3>Question {questionNumber}</h3>
         </CardTitle>
         <CardDescription className="text-base leading-relaxed text-foreground/85">
           {question.text}

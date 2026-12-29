@@ -49,11 +49,8 @@ export function ResultsScreen({ results, onRestart }: ResultsScreenProps) {
             <p className="font-mono text-xs tracking-[0.12em] text-brand-aqua/90 uppercase">
               Results overview
             </p>
-            <CardTitle
-              id="results-heading"
-              className="font-heading text-3xl font-bold sm:text-4xl"
-            >
-              Balanced
+            <CardTitle className="font-heading text-3xl font-bold sm:text-4xl">
+              <h2 id="results-heading">Balanced</h2>
             </CardTitle>
             <CardDescription className="text-base text-muted-foreground">
               No quiz results are available to render.
@@ -79,11 +76,8 @@ export function ResultsScreen({ results, onRestart }: ResultsScreenProps) {
             <p className="font-mono text-xs tracking-[0.12em] text-brand-aqua/90 uppercase">
               Results overview
             </p>
-            <CardTitle
-              id="results-heading"
-              className="font-heading text-3xl leading-none font-bold sm:text-5xl"
-            >
-              {overall}
+            <CardTitle className="font-heading text-3xl leading-none font-bold sm:text-5xl">
+              <h2 id="results-heading">{overall}</h2>
             </CardTitle>
             <CardDescription className="max-w-xl text-sm text-muted-foreground sm:text-base">
               A concise view of your strongest behavioural signals, ranked from most pronounced to
