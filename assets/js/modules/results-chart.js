@@ -198,12 +198,12 @@ export class ResultsChart {
     if (this.series) {
       this.series.data.setAll(chartData);
       if (!this.hasAppeared) {
-        this.series.appear(1000);
+        void this.series.appear(1000);
       }
     }
 
     if (this.chart && !this.hasAppeared) {
-      this.chart.appear(1000, 100);
+      void this.chart.appear(1000, 100);
       this.hasAppeared = true;
     }
 
@@ -229,7 +229,7 @@ export class ResultsChart {
     if (this.root) {
       try {
         this.root.dispose();
-      } catch (e) {
+      } catch {
         // ignore dispose errors
       }
       this.root = null;

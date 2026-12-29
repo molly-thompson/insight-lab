@@ -1,12 +1,7 @@
 // Any functionality related to results-data processing
 
 import { findOptionForAnswer, getOptionText } from "./utils/quiz-data-utils.js";
-import {
-  accumulateTraitScores,
-  findDominantTrait,
-  getPersonalityType,
-} from "./utils/scoring.js";
-
+import { accumulateTraitScores, findDominantTrait, getPersonalityType } from "./utils/scoring.js";
 
 export function processResultsData(questions, selectedAnswers) {
   const scores = {};
