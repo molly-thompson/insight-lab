@@ -1,4 +1,7 @@
 import { questions as questionPool } from "./quiz.js";
+import { findOptionForAnswer } from "./utils/quiz-data-utils.js";
+
+export { findOptionForAnswer };
 
 let activeQuestions = [];
 let currentQuestionIndex = 0;

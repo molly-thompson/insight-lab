@@ -12,6 +12,10 @@ import {
   getQuizState,
 } from "./modules/quiz-logic.js";
 import { presentResults } from "./modules/results.js";
+import {
+  getOptionId,
+  getOptionText,
+} from "./modules/utils/quiz-data-utils.js";
 
 // small helper to get DOM elements
 function $id(id) {
@@ -98,8 +102,8 @@ function renderQuestion() {
   let optionsHtml = "";
   for (let i = 0; i < question.options.length; i++) {
     const option = question.options[i];
-    const ansId = option.ansId || option.ansID || `${question.id}_${i}`;
-    const text = option.text || option.answer || String(option);
+    const ansId = getOptionId(option, `${question.id}_${i}`);
+    const text = getOptionText(option);
     optionsHtml += `<button class="quiz-option btn btn-outline-primary w-100 text-start" data-ansid="${ansId}" data-index="${i}">${text}</button>`;
   }
 
