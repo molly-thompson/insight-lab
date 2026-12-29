@@ -2,28 +2,33 @@ import { escapeHtml, formatTraitLabel } from "./utils/string-utils.js";
 
 import { getTraitAccent, rgbaString } from "./utils/color-utils.js";
 
+export const RANK_STYLES = [
+  { border: 0.42, base: 0.18, toneClass: "trait-chip--primary" },
+  { border: 0.32, base: 0.14, toneClass: "trait-chip--secondary" },
+  { border: 0.24, base: 0.1, toneClass: "trait-chip--tertiary" },
+];
+
+export function getTraitRankStyle(index) {
+  return RANK_STYLES[index] ?? RANK_STYLES.at(-1);
+}
+
 function renderTopTraits(scores, limit = 3) {
   return Object.entries(scores)
     .sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
     .slice(0, limit)
     .map(([trait, score], index) => {
       const accent = getTraitAccent(trait, index);
+      const rankStyle = getTraitRankStyle(index);
       const border = rgbaString(
         accent,
-        index === 0 ? 0.42 : index === 1 ? 0.32 : 0.24,
+        rankStyle.border,
       );
       const base = rgbaString(
         accent,
-        index === 0 ? 0.18 : index === 1 ? 0.14 : 0.1,
+        rankStyle.base,
       );
-      const toneClass =
-        index === 0
-          ? "trait-chip--primary"
-          : index === 1
-            ? "trait-chip--secondary"
-            : "trait-chip--tertiary";
       return `
-        <article class="trait-chip ${toneClass}" style="--trait-accent: #${accent.toString(16).padStart(6, "0")}; border-color: ${border}; background: linear-gradient(180deg, ${base}, rgba(15, 23, 42, 0.84)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px ${rgbaString(accent, 0.08)};">
+        <article class="trait-chip ${rankStyle.toneClass}" style="--trait-accent: #${accent.toString(16).padStart(6, "0")}; border-color: ${border}; background: linear-gradient(180deg, ${base}, rgba(15, 23, 42, 0.84)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px ${rgbaString(accent, 0.08)};">
           <span class="trait-chip__rank">0${index + 1}</span>
           <div class="trait-chip__body">
             <span class="trait-chip__label">${escapeHtml(formatTraitLabel(trait))}</span>
