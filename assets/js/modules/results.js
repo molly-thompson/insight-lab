@@ -48,8 +48,7 @@ export class ChartMountManager {
 
   getActiveChartSlot(layout) {
     const useDesktop =
-      this.mediaQueryList?.matches === true ||
-      window.matchMedia(DESKTOP_BREAKPOINT_QUERY).matches;
+      this.mediaQueryList?.matches === true || window.matchMedia(DESKTOP_BREAKPOINT_QUERY).matches;
     return useDesktop ? layout.chartDesktopSlot : layout.chartMobileSlot;
   }
 
@@ -84,10 +83,7 @@ export class ChartMountManager {
     };
 
     if (layout.mobileChartTabTrigger) {
-      layout.mobileChartTabTrigger.addEventListener(
-        "shown.bs.tab",
-        this.onMobileChartShown,
-      );
+      layout.mobileChartTabTrigger.addEventListener("shown.bs.tab", this.onMobileChartShown);
     }
   }
 
@@ -124,9 +120,7 @@ const chartMountManager = new ChartMountManager();
 
 export function presentResults(resultsInput = {}) {
   const quizScreen = document.getElementById("quiz-screen");
-  const quizProgressContainer = document.getElementById(
-    "quiz-progress-container",
-  );
+  const quizProgressContainer = document.getElementById("quiz-progress-container");
   const resultsSection = document.getElementById("results");
 
   toggleScreens({
@@ -139,9 +133,7 @@ export function presentResults(resultsInput = {}) {
     Array.isArray(resultsInput.answers) ? resultsInput.answers : [],
   );
 
-  const renderer = new ResultsRenderer(
-    document.getElementById("resultsContainer"),
-  );
+  const renderer = new ResultsRenderer(document.getElementById("resultsContainer"));
   const layout = renderer.render(resultsPayload);
 
   chartMountManager.mount(layout, resultsPayload.scores);

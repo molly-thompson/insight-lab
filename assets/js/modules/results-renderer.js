@@ -19,14 +19,8 @@ function renderTopTraits(scores, limit = 3) {
     .map(([trait, score], index) => {
       const accent = getTraitAccent(trait, index);
       const rankStyle = getTraitRankStyle(index);
-      const border = rgbaString(
-        accent,
-        rankStyle.border,
-      );
-      const base = rgbaString(
-        accent,
-        rankStyle.base,
-      );
+      const border = rgbaString(accent, rankStyle.border);
+      const base = rgbaString(accent, rankStyle.base);
       return `
         <article class="trait-chip ${rankStyle.toneClass}" style="--trait-accent: #${accent.toString(16).padStart(6, "0")}; border-color: ${border}; background: linear-gradient(180deg, ${base}, rgba(15, 23, 42, 0.84)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px ${rgbaString(accent, 0.08)};">
           <span class="trait-chip__rank">0${index + 1}</span>
@@ -69,14 +63,12 @@ function renderTopTraitsPanel(scores, stacked = false) {
 
 export class ResultsRenderer {
   constructor(containerElement) {
-    this.container =
-      containerElement || document.getElementById("resultsContainer");
+    this.container = containerElement || document.getElementById("resultsContainer");
     if (!this.container) throw new Error("Missing results container element");
   }
 
   render(resultsPayload) {
-    const scores =
-      resultsPayload && resultsPayload.scores ? resultsPayload.scores : {};
+    const scores = resultsPayload && resultsPayload.scores ? resultsPayload.scores : {};
 
     if (Object.keys(scores).length === 0) {
       this.container.innerHTML = renderEmptyState();

@@ -1,5 +1,9 @@
 // Results: create amChart radar graph
 
+import * as am5 from "@amcharts/amcharts5";
+import * as am5xy from "@amcharts/amcharts5/xy";
+import * as am5radar from "@amcharts/amcharts5/radar";
+import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 import { getTopScores } from "./results-data.js";
 import { chartPalette } from "./utils/color-utils.js";
 
@@ -14,17 +18,6 @@ export class ResultsChart {
   }
 
   ensureChart() {
-    if (
-      typeof am5 === "undefined" ||
-      typeof am5xy === "undefined" ||
-      typeof am5radar === "undefined" ||
-      typeof am5themes_Animated === "undefined"
-    ) {
-      throw new Error(
-        "amCharts is not fully loaded. Ensure index.html loads index.js, xy.js, radar.js, and Animated.js before results-chart.",
-      );
-    }
-
     if (!this.host) {
       throw new Error("Missing chart host element");
     }
@@ -205,12 +198,12 @@ export class ResultsChart {
     if (this.series) {
       this.series.data.setAll(chartData);
       if (!this.hasAppeared) {
-        this.series.appear(1000);
+        void this.series.appear(1000);
       }
     }
 
     if (this.chart && !this.hasAppeared) {
-      this.chart.appear(1000, 100);
+      void this.chart.appear(1000, 100);
       this.hasAppeared = true;
     }
 
@@ -236,7 +229,7 @@ export class ResultsChart {
     if (this.root) {
       try {
         this.root.dispose();
-      } catch (e) {
+      } catch {
         // ignore dispose errors
       }
       this.root = null;

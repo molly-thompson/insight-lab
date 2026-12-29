@@ -1,5 +1,3 @@
-
-
 //quiz logic
 
 import {
@@ -12,10 +10,7 @@ import {
   getQuizState,
 } from "./modules/quiz-logic.js";
 import { presentResults } from "./modules/results.js";
-import {
-  getOptionId,
-  getOptionText,
-} from "./modules/utils/quiz-data-utils.js";
+import { getOptionId, getOptionText } from "./modules/utils/quiz-data-utils.js";
 import { setHidden, toggleScreens } from "./modules/utils/dom-utils.js";
 
 // small helper to get DOM elements
@@ -79,10 +74,7 @@ function updateProgress(index) {
   questionCounter.textContent = `Question ${currentQuestionNumber} of ${totalQuestions}`;
   progressBar.style.width = `${progressPercentage}%`;
   progressBar.textContent = `${Math.round(progressPercentage)}%`;
-  progressBar.setAttribute(
-    "aria-valuenow",
-    String(Math.round(progressPercentage)),
-  );
+  progressBar.setAttribute("aria-valuenow", String(Math.round(progressPercentage)));
 }
 function startQuiz() {
   setHidden(quizProgressContainer, false);
