@@ -1,8 +1,9 @@
 import { test } from "vite-plus/test";
 import assert from "node:assert/strict";
-import { processResultsData, getTopScores } from "../assets/js/modules/results-data.js";
+import { processResultsData, getTopScores } from "../assets/js/modules/results-data.ts";
+import type { Question, QuizOption } from "../assets/js/modules/types.ts";
 
-function makeQuestion(id, options) {
+function makeQuestion(id: number, options: QuizOption[]): Question {
   return { id, text: `Q${id}`, options };
 }
 
@@ -19,7 +20,7 @@ test("aggregates numeric vals", () => {
 test("handles missing answers", () => {
   const q = makeQuestion(2, [{ ansId: "x", text: "X", type: "Foo" }]);
   const result = processResultsData([q], [undefined]);
-  assert.strictEqual(result.answers[0].choice, "(no answer)");
+  assert.strictEqual(result.answers[0]?.choice, "(no answer)");
   assert.strictEqual(result.scores.Unknown, 1);
 });
 
@@ -42,6 +43,6 @@ test("gets top scores", () => {
   const scores = { a: 10, b: 5, c: 7 };
   const top = getTopScores(scores, 2);
   assert.strictEqual(top.length, 2);
-  assert.strictEqual(top[0].category, "a");
-  assert.strictEqual(top[1].category, "c");
+  assert.strictEqual(top[0]?.category, "a");
+  assert.strictEqual(top[1]?.category, "c");
 });

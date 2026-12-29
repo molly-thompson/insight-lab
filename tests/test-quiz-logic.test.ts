@@ -8,7 +8,7 @@ import {
   getCurrentIndex,
   answerCurrentQuestion,
   getQuizState,
-} from "../assets/js/modules/quiz-logic.js";
+} from "../assets/js/modules/quiz-logic.ts";
 
 test("advances through quiz answers and exposes state", () => {
   initializeQuiz(2);

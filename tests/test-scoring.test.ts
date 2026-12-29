@@ -4,7 +4,8 @@ import {
   getPersonalityType,
   findDominantTrait,
   accumulateTraitScores,
-} from "../assets/js/modules/utils/scoring.js";
+} from "../assets/js/modules/utils/scoring.ts";
+import type { TraitScores } from "../assets/js/modules/types.ts";
 
 test("gets personality type from explicit type or highest vals", () => {
   assert.strictEqual(getPersonalityType({ type: "Analytical" }), "Analytical");
@@ -24,7 +25,7 @@ test("finds dominant and tied traits", () => {
 });
 
 test("accumulates vals or one type score", () => {
-  const scores = {};
+  const scores: TraitScores = {};
   accumulateTraitScores(scores, { vals: { logical: 3, empathic: 1 } });
   accumulateTraitScores(scores, { type: "Analytical" });
   assert.deepEqual(scores, { logical: 3, empathic: 1, Analytical: 1 });
