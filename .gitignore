@@ -3,5 +3,9 @@
 .DS_Store
 Thumbs.db
 
-# Project board
-.github/
+# Dependencies and tooling
+node_modules/
+.vitest/
+
+# Build output
+dist/

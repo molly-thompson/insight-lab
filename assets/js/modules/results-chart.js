@@ -1,5 +1,9 @@
 // Results: create amChart radar graph
 
+import * as am5 from "@amcharts/amcharts5";
+import * as am5xy from "@amcharts/amcharts5/xy";
+import * as am5radar from "@amcharts/amcharts5/radar";
+import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 import { getTopScores } from "./results-data.js";
 import { chartPalette } from "./utils/color-utils.js";
 
@@ -14,17 +18,6 @@ export class ResultsChart {
   }
 
   ensureChart() {
-    if (
-      typeof am5 === "undefined" ||
-      typeof am5xy === "undefined" ||
-      typeof am5radar === "undefined" ||
-      typeof am5themes_Animated === "undefined"
-    ) {
-      throw new Error(
-        "amCharts is not fully loaded. Ensure index.html loads index.js, xy.js, radar.js, and Animated.js before results-chart.",
-      );
-    }
-
     if (!this.host) {
       throw new Error("Missing chart host element");
     }
