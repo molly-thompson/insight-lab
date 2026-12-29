@@ -137,7 +137,12 @@
     @apply min-h-dvh bg-background text-foreground antialiased;
     background:
       radial-gradient(circle at top center, rgba(56, 189, 248, 0.09), transparent 60%),
-      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255, 255, 255, 0.04) 40px),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 39px,
+        rgba(255, 255, 255, 0.04) 40px
+      ),
       repeating-linear-gradient(
         90deg,
         transparent,

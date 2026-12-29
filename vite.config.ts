@@ -16,7 +16,7 @@ export default defineConfig({
     globals: false,
   },
   fmt: {
-    ignorePatterns: ["README.md", "public/favicon/site.webmanifest", "assets/favicon/site.webmanifest"],
+    ignorePatterns: ["README.md", "public/favicon/site.webmanifest"],
   },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
@@ -95,7 +95,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["src/**/*.{ts,tsx}", "assets/js/**/*.{js,ts}"],
+        files: ["src/**/*.{ts,tsx}"],
         env: {
           browser: true,
         },
