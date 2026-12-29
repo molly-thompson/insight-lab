@@ -9,10 +9,14 @@ import {
   getQuestionCount,
   getCurrentIndex,
   answerCurrentQuestion,
-  getResults,
   getQuizState,
 } from "./modules/quiz-logic.js";
 import { presentResults } from "./modules/results.js";
+import {
+  getOptionId,
+  getOptionText,
+} from "./modules/utils/quiz-data-utils.js";
+import { setHidden, toggleScreens } from "./modules/utils/dom-utils.js";
 
 // small helper to get DOM elements
 function $id(id) {
@@ -32,9 +36,10 @@ const homeLogo = $id("home-logo");
 // Show the quiz and start it
 function startAssessment() {
   if (!welcomeScreen || !quizScreen) return;
-  welcomeScreen.hidden = true;
-  quizScreen.hidden = false;
-  if (resultsSection) resultsSection.hidden = true;
+  toggleScreens({
+    hide: [welcomeScreen, resultsSection],
+    show: [quizScreen],
+  });
   if (quizHeading) quizHeading.focus();
   startQuiz();
 }
@@ -44,8 +49,10 @@ if (homeLogo) {
 
     resetQuiz();
 
-    welcomeScreen.hidden = false;
-    quizScreen.hidden = true;
+    toggleScreens({
+      hide: [quizScreen],
+      show: [welcomeScreen],
+    });
 
     window.scrollTo({
       top: 0,
@@ -77,20 +84,43 @@ function updateProgress(index) {
     String(Math.round(progressPercentage)),
   );
 }
-//capitalising the results labels
-
-function capitalizeLabel(value) {
-  if (typeof value !== "string" || value.length === 0) return value;
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
 function startQuiz() {
-  if (quizProgressContainer) {
-    quizProgressContainer.hidden = false;
-  }
+  setHidden(quizProgressContainer, false);
 
   initializeQuiz();
   renderQuestion();
+}
+
+export function renderQuestionMarkup(question, currentIndex) {
+  let optionsHtml = "";
+  for (let i = 0; i < question.options.length; i++) {
+    const option = question.options[i];
+    const ansId = getOptionId(option, `${question.id}_${i}`);
+    const text = getOptionText(option);
+    optionsHtml += `<button class="quiz-option btn btn-outline-primary w-100 text-start" data-ansid="${ansId}" data-index="${i}">${text}</button>`;
+  }
+
+  return `
+    <section class="quiz-card">
+      <h2>Question ${currentIndex + 1}</h2>
+      <p>${question.text}</p>
+      <div class="quiz-options d-grid gap-4">${optionsHtml}</div>
+    </section>
+  `;
+}
+
+export function bindOptionHandlers(main, onSelect) {
+  const buttons = main.querySelectorAll(".quiz-option");
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      onSelect(btn.dataset.ansid);
+    });
+    btn.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      btn.click();
+    });
+  }
 }
 
 function renderQuestion() {
@@ -100,36 +130,8 @@ function renderQuestion() {
 
   const currentIndex = getCurrentIndex();
   updateProgress(currentIndex);
-
-  let optionsHtml = "";
-  for (let i = 0; i < question.options.length; i++) {
-    const option = question.options[i];
-    const ansId = option.ansId || option.ansID || `${question.id}_${i}`;
-    const text = option.text || option.answer || String(option);
-    optionsHtml += `<button class="quiz-option btn btn-outline-primary w-100 text-start" data-ansid="${ansId}" data-index="${i}">${text}</button>`;
-  }
-
-  main.innerHTML = `
-    <section class="quiz-card">
-      <h2>Question ${currentIndex + 1}</h2>
-      <p>${question.text}</p>
-      <div class="quiz-options d-grid gap-4">${optionsHtml}</div>
-    </section>
-  `;
-
-  const buttons = main.querySelectorAll(".quiz-option");
-  for (const btn of buttons) {
-    btn.addEventListener("click", function () {
-      const ansId = this.dataset.ansid;
-      handleAnswer(ansId);
-    });
-    btn.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        this.click();
-      }
-    });
-  }
+  main.innerHTML = renderQuestionMarkup(question, currentIndex);
+  bindOptionHandlers(main, handleAnswer);
 
   const first = main.querySelector(".quiz-option");
   if (first) first.focus();

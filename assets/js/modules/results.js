@@ -1,102 +1,126 @@
 import { processResultsData } from "./results-data.js";
 import { ResultsRenderer } from "./results-renderer.js";
 import { createResultsChart } from "./results-chart.js";
+import { toggleScreens } from "./utils/dom-utils.js";
 
 const DESKTOP_BREAKPOINT_QUERY = "(min-width: 992px)";
 
-const resultsState = {
-  chartHost: null,
-  chartInstance: null,
-  mediaQueryList: null,
-  onViewportChange: null,
-  onMobileChartShown: null,
-  activeLayout: null,
-};
+export class ChartMountManager {
+  constructor() {
+    this.chartHost = null;
+    this.chartInstance = null;
+    this.mediaQueryList = null;
+    this.onViewportChange = null;
+    this.onMobileChartShown = null;
+    this.activeLayout = null;
+  }
 
-function ensureChartHost() {
-  if (resultsState.chartHost) return resultsState.chartHost;
+  ensureChartHost() {
+    if (this.chartHost) return this.chartHost;
 
-  const host = document.createElement("div");
-  host.id = "resultsChartHost";
-  host.className = "results-chart";
-  resultsState.chartHost = host;
-  return host;
-}
+    const host = document.createElement("div");
+    host.id = "resultsChartHost";
+    host.className = "results-chart";
+    this.chartHost = host;
+    return host;
+  }
 
-function detachLayoutListeners() {
-  const { mediaQueryList, onViewportChange, activeLayout, onMobileChartShown } =
-    resultsState;
+  detachLayoutListeners() {
+    if (this.mediaQueryList && this.onViewportChange) {
+      if (typeof this.mediaQueryList.removeEventListener === "function") {
+        this.mediaQueryList.removeEventListener("change", this.onViewportChange);
+      } else if (typeof this.mediaQueryList.removeListener === "function") {
+        this.mediaQueryList.removeListener(this.onViewportChange);
+      }
+    }
 
-  if (mediaQueryList && onViewportChange) {
-    if (typeof mediaQueryList.removeEventListener === "function") {
-      mediaQueryList.removeEventListener("change", onViewportChange);
-    } else if (typeof mediaQueryList.removeListener === "function") {
-      mediaQueryList.removeListener(onViewportChange);
+    if (this.activeLayout?.mobileChartTabTrigger && this.onMobileChartShown) {
+      this.activeLayout.mobileChartTabTrigger.removeEventListener(
+        "shown.bs.tab",
+        this.onMobileChartShown,
+      );
+    }
+
+    this.mediaQueryList = null;
+    this.onViewportChange = null;
+    this.onMobileChartShown = null;
+  }
+
+  getActiveChartSlot(layout) {
+    const useDesktop =
+      this.mediaQueryList?.matches === true ||
+      window.matchMedia(DESKTOP_BREAKPOINT_QUERY).matches;
+    return useDesktop ? layout.chartDesktopSlot : layout.chartMobileSlot;
+  }
+
+  mountChartHost(layout) {
+    const activeSlot = this.getActiveChartSlot(layout);
+    const host = this.ensureChartHost();
+    if (!activeSlot) return;
+    if (host.parentElement !== activeSlot) {
+      activeSlot.appendChild(host);
     }
   }
 
-  if (activeLayout?.mobileChartTabTrigger && onMobileChartShown) {
-    activeLayout.mobileChartTabTrigger.removeEventListener(
-      "shown.bs.tab",
-      onMobileChartShown,
-    );
-  }
+  bindLayoutListeners(layout) {
+    this.detachLayoutListeners();
+    this.activeLayout = layout;
+    this.mediaQueryList = window.matchMedia(DESKTOP_BREAKPOINT_QUERY);
 
-  resultsState.mediaQueryList = null;
-  resultsState.onViewportChange = null;
-  resultsState.onMobileChartShown = null;
-}
+    this.onViewportChange = () => {
+      this.mountChartHost(layout);
+      if (this.chartInstance) this.chartInstance.resize();
+    };
 
-function getActiveChartSlot(layout) {
-  const useDesktop =
-    resultsState.mediaQueryList?.matches === true ||
-    window.matchMedia(DESKTOP_BREAKPOINT_QUERY).matches;
-  return useDesktop ? layout.chartDesktopSlot : layout.chartMobileSlot;
-}
-
-function mountChartHost(layout) {
-  const activeSlot = getActiveChartSlot(layout);
-  const host = ensureChartHost();
-  if (!activeSlot) return;
-  if (host.parentElement !== activeSlot) {
-    activeSlot.appendChild(host);
-  }
-}
-
-function bindLayoutListeners(layout) {
-  resultsState.activeLayout = layout;
-  resultsState.mediaQueryList = window.matchMedia(DESKTOP_BREAKPOINT_QUERY);
-
-  resultsState.onViewportChange = () => {
-    mountChartHost(layout);
-    if (resultsState.chartInstance) {
-      resultsState.chartInstance.resize();
+    if (typeof this.mediaQueryList.addEventListener === "function") {
+      this.mediaQueryList.addEventListener("change", this.onViewportChange);
+    } else if (typeof this.mediaQueryList.addListener === "function") {
+      this.mediaQueryList.addListener(this.onViewportChange);
     }
-  };
 
-  if (typeof resultsState.mediaQueryList.addEventListener === "function") {
-    resultsState.mediaQueryList.addEventListener(
-      "change",
-      resultsState.onViewportChange,
-    );
-  } else if (typeof resultsState.mediaQueryList.addListener === "function") {
-    resultsState.mediaQueryList.addListener(resultsState.onViewportChange);
+    this.onMobileChartShown = () => {
+      this.mountChartHost(layout);
+      if (this.chartInstance) this.chartInstance.resize();
+    };
+
+    if (layout.mobileChartTabTrigger) {
+      layout.mobileChartTabTrigger.addEventListener(
+        "shown.bs.tab",
+        this.onMobileChartShown,
+      );
+    }
   }
 
-  resultsState.onMobileChartShown = () => {
-    mountChartHost(layout);
-    if (resultsState.chartInstance) {
-      resultsState.chartInstance.resize();
+  mount(layout, scores) {
+    this.detachLayoutListeners();
+    if (!layout.chartDesktopSlot && !layout.chartMobileSlot) {
+      this.unmount();
+      return;
     }
-  };
 
-  if (layout.mobileChartTabTrigger) {
-    layout.mobileChartTabTrigger.addEventListener(
-      "shown.bs.tab",
-      resultsState.onMobileChartShown,
-    );
+    const chartHost = this.ensureChartHost();
+    this.mountChartHost(layout);
+
+    if (!this.chartInstance) {
+      this.chartInstance = createResultsChart(chartHost, scores);
+    } else {
+      this.chartInstance.setHost(chartHost);
+      this.chartInstance.setScores(scores);
+    }
+
+    this.bindLayoutListeners(layout);
+    this.chartInstance.resize();
+  }
+
+  unmount() {
+    this.detachLayoutListeners();
+    if (this.chartHost?.parentElement) {
+      this.chartHost.remove();
+    }
   }
 }
+
+const chartMountManager = new ChartMountManager();
 
 export function presentResults(resultsInput = {}) {
   const quizScreen = document.getElementById("quiz-screen");
@@ -105,9 +129,10 @@ export function presentResults(resultsInput = {}) {
   );
   const resultsSection = document.getElementById("results");
 
-  if (quizProgressContainer) quizProgressContainer.hidden = true;
-  if (quizScreen) quizScreen.hidden = true;
-  if (resultsSection) resultsSection.hidden = false;
+  toggleScreens({
+    hide: [quizScreen, quizProgressContainer],
+    show: [resultsSection],
+  });
 
   const resultsPayload = processResultsData(
     Array.isArray(resultsInput.questions) ? resultsInput.questions : [],
@@ -117,27 +142,9 @@ export function presentResults(resultsInput = {}) {
   const renderer = new ResultsRenderer(
     document.getElementById("resultsContainer"),
   );
-
-  detachLayoutListeners();
   const layout = renderer.render(resultsPayload);
 
-  if (layout.chartDesktopSlot || layout.chartMobileSlot) {
-    const chartHost = ensureChartHost();
-    mountChartHost(layout);
-
-    if (!resultsState.chartInstance) {
-      resultsState.chartInstance = createResultsChart(
-        chartHost,
-        resultsPayload.scores,
-      );
-    } else {
-      resultsState.chartInstance.setHost(chartHost);
-      resultsState.chartInstance.setScores(resultsPayload.scores);
-    }
-
-    bindLayoutListeners(layout);
-    resultsState.chartInstance.resize();
-  }
+  chartMountManager.mount(layout, resultsPayload.scores);
 
   if (layout.restartButton) {
     layout.restartButton.onclick = null;

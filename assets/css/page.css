@@ -1,4 +1,4 @@
-/* PAGE STYLES */
+﻿/* PAGE STYLES */
 
 /* Root variables */
 :root {
@@ -19,11 +19,7 @@
   width: 100dvw;
   height: 100dvh;
   inset: 0;
-  mask-image: radial-gradient(
-    circle,
-    var(--color-primary-dark) 80%,
-    transparent
-  );
+  mask-image: radial-gradient(circle, var(--color-primary-dark) 80%, transparent);
   z-index: -98;
 }
 .noise {
@@ -41,24 +37,10 @@ body {
   min-height: 100dvh;
   background:
         /* Grid glow effect */
-    radial-gradient(
-      circle at top center,
-      rgba(56, 189, 248, 0.08),
-      transparent 60%
-    ),
+    radial-gradient(circle at top center, rgba(56, 189, 248, 0.08), transparent 60%),
     /* Background grid effect */
-    repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 39px,
-        rgba(255, 255, 255, 0.04) 40px
-      ),
-    repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 39px,
-      rgba(255, 255, 255, 0.04) 40px
-    ),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255, 255, 255, 0.04) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255, 255, 255, 0.04) 40px),
     var(--color-primary-dark);
 }
 /* LAYOUT */
@@ -79,11 +61,7 @@ footer {
   text-align: center;
   letter-spacing: 0.1em;
   font-size: 90%;
-  color: color-mix(
-    in oklab,
-    var(--color-primary-light) 75%,
-    var(--color-primary-dark)
-  );
+  color: color-mix(in oklab, var(--color-primary-light) 75%, var(--color-primary-dark));
 }
 /* NAVBAR */
 #navbar {
@@ -154,39 +132,6 @@ nav {
     font-size: 1.2rem;
     letter-spacing: 0.07em;
   }
-}
-/* MODALS */
-#about .modal-content,
-#methodology .modal-content {
-  background: color-mix(in srgb, var(--color-primary-dark) 88%, transparent);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-
-  border: 1px solid rgba(103, 232, 249, 0.18);
-  box-shadow: 0 0 20px
-    color-mix(in srgb, var(--color-accent-sky) 20%, transparent);
-}
-
-#about .modal-header,
-#methodology .modal-header {
-  border-bottom-color: rgba(245, 246, 244, 0.15);
-}
-
-#about .btn-close,
-#methodology .btn-close {
-  filter: invert(1) grayscale(100%) brightness(200%);
-  opacity: 0.8;
-}
-
-#about .btn-close:hover,
-#methodology .btn-close:hover {
-  opacity: 1;
-}
-
-#methodology .modal-body,
-#about .modal-body {
-  padding: 1.25rem;
-  line-height: 1.55;
 }
 /* ACCESSIBILITY */
 :focus-visible {

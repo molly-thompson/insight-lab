@@ -1,184 +1,4 @@
-/* Component and section-specific styles */
-
-/* Welcome screen */
-
-#welcome-screen {
-  min-height: 75vh;
-  display: flex;
-  align-items: center;
-}
-
-.welcome-content {
-  width: min(100%, 55rem);
-  min-height: 75vh;
-}
-
-.welcome-tag {
-  color: var(--color-accent-aqua);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-#welcome-heading {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-}
-
-.welcome-intro {
-  max-width: 38rem;
-  color: rgba(245, 246, 244, 0.78);
-  line-height: 1.7;
-}
-
-.assessment-details {
-  padding: 0;
-  list-style: none;
-}
-
-.assessment-pill {
-  padding: 0.8rem 1.4rem;
-  border: 1px solid rgba(103, 232, 249, 0.25);
-  border-radius: 999px;
-  background-color: rgba(103, 232, 249, 0.06);
-  color: var(--color-primary-light);
-  font-family: var(--font-display);
-  font-weight: 500;
-}
-
-/* Start Assessment Button */
-
-.start-assessment-button {
-  min-width: 15rem;
-  padding: 0.9rem 1.5rem;
-  border: 1px solid var(--color-accent-sky);
-  border-radius: 999px;
-  color: var(--color-primary-dark);
-  background: linear-gradient(
-    135deg,
-    var(--color-accent-aqua),
-    var(--color-accent-sky)
-  );
-  font-family: var(--font-display);
-  font-weight: 700;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
-  margin-top: 1rem;
-}
-
-.start-assessment-button:hover {
-  color: var(--color-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 0.75rem 2rem rgba(56, 189, 248, 0.25);
-}
-
-.start-assessment-button:focus-visible {
-  outline: 3px solid var(--color-primary-light);
-  outline-offset: 4px;
-}
-
-.start-assessment-button:active {
-  transform: scale(0.98);
-}
-
-/* Quiz progress bar */
-
-#quiz-screen {
-  width: 100%;
-}
-
-.quiz-progress-container {
-  width: min(100%, 48rem);
-  margin-inline: auto;
-}
-
-#question-counter {
-  margin-top: 1.35rem;
-  margin-bottom: 0.75rem;
-  font-family: var(--font-display);
-  color: var(--color-primary-light);
-}
-
-.progress {
-  height: 1.5rem;
-  overflow: hidden;
-  font-size: 0.96rem;
-  line-height: 1.3;
-  background-color: rgba(245, 246, 244, 0.14);
-  border: 1px solid rgba(103, 232, 249, 0.25);
-  border-radius: 999px;
-}
-
-.progress-bar {
-  background: linear-gradient(
-    135deg,
-    var(--color-accent-aqua),
-    var(--color-accent-sky)
-  );
-  color: var(--color-primary-dark);
-  font-family: var(--font-display);
-  font-weight: 700;
-  transition: width 0.4s ease;
-}
-
-/* Quiz styles */
-
-.quiz-card {
-  width: min(100%, 48rem);
-  margin-inline: auto;
-  padding: 1.5rem;
-  border: 1px solid rgba(103, 232, 249, 0.16);
-  border-radius: 1.5rem;
-  background:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(11, 17, 32, 0.9)),
-    radial-gradient(circle at top right, rgba(103, 232, 249, 0.08), transparent 38%),
-    radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.06), transparent 32%);
-  box-shadow:
-    0 1.5rem 4rem rgba(2, 6, 23, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.quiz-card h2 {
-  margin-bottom: 0.38rem;
-  font-family: var(--font-display);
-  color: var(--color-primary-light);
-}
-
-.quiz-card p {
-  line-height: 1.65;
-  color: rgba(226, 232, 240, 0.82);
-}
-
-.quiz-options {
-  margin-top: 1.1rem;
-}
-
-.quiz-option {
-  min-width: 13rem;
-  padding: 1rem 1.05rem;
-  border: 1px solid rgba(103, 232, 249, 0.18);
-  border-radius: 1rem;
-  color: #fff;
-  text-align: left;
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease,
-    border-color 160ms ease,
-    background-color 160ms ease;
-}
-
-.quiz-option:hover,
-.quiz-option:focus-visible {
-  transform: translateY(-1px);
-  border-color: rgba(103, 232, 249, 0.4);
-  box-shadow: 0 0.75rem 1.6rem rgba(2, 6, 23, 0.35);
-}
-
-/* Results */
+﻿/* Results */
 
 #resultsContainer {
   width: 100%;
@@ -309,27 +129,15 @@
 }
 
 .trait-chip--primary {
-  border-color: color-mix(
-    in oklab,
-    var(--trait-accent) 46%,
-    rgba(103, 232, 249, 0.2)
-  );
+  border-color: color-mix(in oklab, var(--trait-accent) 46%, rgba(103, 232, 249, 0.2));
 }
 
 .trait-chip--secondary {
-  border-color: color-mix(
-    in oklab,
-    var(--trait-accent) 34%,
-    rgba(56, 189, 248, 0.22)
-  );
+  border-color: color-mix(in oklab, var(--trait-accent) 34%, rgba(56, 189, 248, 0.22));
 }
 
 .trait-chip--tertiary {
-  border-color: color-mix(
-    in oklab,
-    var(--trait-accent) 24%,
-    rgba(148, 163, 184, 0.2)
-  );
+  border-color: color-mix(in oklab, var(--trait-accent) 24%, rgba(148, 163, 184, 0.2));
 }
 
 .trait-chip__rank {
@@ -355,11 +163,7 @@
 }
 
 .trait-chip__value {
-  color: color-mix(
-    in oklab,
-    var(--trait-accent) 75%,
-    var(--color-primary-light)
-  );
+  color: color-mix(in oklab, var(--trait-accent) 75%, var(--color-primary-light));
   font-family: var(--font-display);
   font-size: 1.25rem;
 }
@@ -370,11 +174,7 @@
 
 .results-section h3,
 .results-card strong {
-  color: color-mix(
-    in oklab,
-    var(--color-primary-light) 94%,
-    var(--color-accent-aqua)
-  );
+  color: color-mix(in oklab, var(--color-primary-light) 94%, var(--color-accent-aqua));
 }
 
 .results-section h3 {
