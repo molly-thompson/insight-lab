@@ -9,7 +9,6 @@ import {
   getQuestionCount,
   getCurrentIndex,
   answerCurrentQuestion,
-  getResults,
   getQuizState,
 } from "./modules/quiz-logic.js";
 import { presentResults } from "./modules/results.js";
@@ -78,11 +77,6 @@ function updateProgress(index) {
   );
 }
 //capitalising the results labels
-
-function capitalizeLabel(value) {
-  if (typeof value !== "string" || value.length === 0) return value;
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 function startQuiz() {
   if (quizProgressContainer) {

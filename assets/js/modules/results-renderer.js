@@ -1,22 +1,5 @@
 import { escapeHtml, formatTraitLabel } from "./utils/string-utils.js";
 
-function renderScoreList(scores) {
-  return Object.entries(scores)
-    .map(
-      ([trait, score]) => `<li>${escapeHtml(trait)}: ${escapeHtml(score)}</li>`,
-    )
-    .join("");
-}
-
-function renderAnswerSummary(answers) {
-  return answers
-    .map(
-      (answer, index) =>
-        `<li>Question ${index + 1}: ${escapeHtml(answer.choice)} <strong>(${escapeHtml(answer.label)})</strong></li>`,
-    )
-    .join("");
-}
-
 import { getTraitAccent, rgbaString } from "./utils/color-utils.js";
 
 function renderTopTraits(scores, limit = 3) {
@@ -164,24 +147,6 @@ function renderHeader(resultsPayload) {
         <span class="results-badge__label">Dominant pattern</span>
         <strong class="results-badge__value">${overall}</strong>
       </div>
-    </div>
-  `;
-}
-
-function renderScoresSection(scores) {
-  return `
-    <div class="results-section results-section--scores">
-      <h3>Trait scores</h3>
-      <ul>${renderScoreList(scores)}</ul>
-    </div>
-  `;
-}
-
-function renderAnswersSection(answers) {
-  return `
-    <div class="results-section results-section--answers">
-      <h3>Answer summary</h3>
-      <ul>${renderAnswerSummary(answers)}</ul>
     </div>
   `;
 }
