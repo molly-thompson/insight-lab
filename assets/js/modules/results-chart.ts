@@ -4,11 +4,19 @@ import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
 import * as am5radar from "@amcharts/amcharts5/radar";
 import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
-import { getTopScores } from "./results-data.js";
-import { chartPalette } from "./utils/color-utils.js";
+import { getTopScores } from "./results-data.ts";
+import { chartPalette } from "./utils/color-utils.ts";
+import type { ChartDataPoint, TraitScores } from "./types.ts";
 
 export class ResultsChart {
-  constructor(hostElement) {
+  host: HTMLElement | null;
+  root: am5.Root | null;
+  chart: am5radar.RadarChart | null;
+  xAxis: am5xy.CategoryAxis<am5radar.AxisRendererCircular> | null;
+  series: am5radar.RadarLineSeries | null;
+  hasAppeared: boolean;
+
+  constructor(hostElement: HTMLElement | null) {
     this.host = hostElement;
     this.root = null;
     this.chart = null;
@@ -17,7 +25,7 @@ export class ResultsChart {
     this.hasAppeared = false;
   }
 
-  ensureChart() {
+  ensureChart(): void {
     if (!this.host) {
       throw new Error("Missing chart host element");
     }
@@ -26,14 +34,15 @@ export class ResultsChart {
       return;
     }
 
-    this.root = am5.Root.new(this.host);
-    this.root.numberFormatter = am5.NumberFormatter.new(this.root, {
+    const root = am5.Root.new(this.host);
+    this.root = root;
+    root.numberFormatter = am5.NumberFormatter.new(root, {
       numberFormat: "#",
     });
-    this.root.setThemes([am5themes_Animated.new(this.root)]);
+    root.setThemes([am5themes_Animated.new(root)]);
 
-    const chart = this.root.container.children.push(
-      am5radar.RadarChart.new(this.root, {
+    const chart = root.container.children.push(
+      am5radar.RadarChart.new(root, {
         startAngle: -95,
         endAngle: 265,
         innerRadius: am5.percent(6),
@@ -51,13 +60,13 @@ export class ResultsChart {
     });
 
     const xAxis = chart.xAxes.push(
-      am5xy.CategoryAxis.new(this.root, {
+      am5xy.CategoryAxis.new(root, {
         categoryField: "category",
-        renderer: am5radar.AxisRendererCircular.new(this.root, {
+        renderer: am5radar.AxisRendererCircular.new(root, {
           minGridDistance: 24,
         }),
       }),
-    );
+    ) as am5xy.CategoryAxis<am5radar.AxisRendererCircular>;
     xAxis.get("renderer").labels.template.setAll({
       fontSize: 11,
       fontWeight: "600",
@@ -76,15 +85,15 @@ export class ResultsChart {
     });
 
     const yAxis = chart.yAxes.push(
-      am5xy.ValueAxis.new(this.root, {
+      am5xy.ValueAxis.new(root, {
         min: 0,
         max: 100,
         strictMinMax: true,
-        renderer: am5radar.AxisRendererRadial.new(this.root, {
+        renderer: am5radar.AxisRendererRadial.new(root, {
           minGridDistance: 28,
         }),
       }),
-    );
+    ) as am5xy.ValueAxis<am5radar.AxisRendererRadial>;
     yAxis.get("renderer").labels.template.setAll({
       fontSize: 10,
       fill: am5.color(chartPalette.muted),
@@ -100,7 +109,7 @@ export class ResultsChart {
     });
 
     const series = chart.series.push(
-      am5radar.RadarLineSeries.new(this.root, {
+      am5radar.RadarLineSeries.new(root, {
         name: "Assessment",
         xAxis,
         yAxis,
@@ -110,18 +119,20 @@ export class ResultsChart {
     );
     series.strokes.template.setAll({
       strokeWidth: 3,
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
       stroke: am5.color(chartPalette.line),
     });
     series.set("connect", true);
-    series.set("tensionX", 0.8);
-    series.set("tensionY", 0.8);
 
-    function addRange(yAxisRef, from, to, colour, opacity) {
+    function addRange(
+      yAxisRef: am5xy.ValueAxis<am5radar.AxisRendererRadial>,
+      from: number,
+      to: number,
+      colour: number,
+      opacity: number,
+    ): void {
       const range = yAxisRef.makeDataItem({ value: from, endValue: to });
       yAxisRef.createAxisRange(range);
-      range.get("axisFill").setAll({
+      range.get("axisFill")?.setAll({
         visible: true,
         fill: am5.color(colour),
         fillOpacity: opacity,
@@ -139,8 +150,8 @@ export class ResultsChart {
     });
 
     series.bullets.push(() =>
-      am5.Bullet.new(this.root, {
-        sprite: am5.Circle.new(this.root, {
+      am5.Bullet.new(root, {
+        sprite: am5.Circle.new(root, {
           radius: 5.5,
           fill: am5.color(0xf8fafc),
           stroke: am5.color(chartPalette.surface),
@@ -149,7 +160,7 @@ export class ResultsChart {
       }),
     );
 
-    const tooltip = am5.Tooltip.new(this.root, {
+    const tooltip = am5.Tooltip.new(root, {
       getFillFromSprite: false,
       getStrokeFromSprite: false,
       labelText: "{category}: {valueY}",
@@ -161,7 +172,6 @@ export class ResultsChart {
         fill: am5.color(chartPalette.surface),
         fillOpacity: 0.98,
         stroke: am5.color(chartPalette.grid),
-        cornerRadius: 14,
       });
     }
     if (tooltip.label) {
@@ -177,20 +187,15 @@ export class ResultsChart {
     this.chart = chart;
   }
 
-  setHost(hostElement) {
+  setHost(hostElement: HTMLElement | null): void {
     if (!hostElement) return;
     this.host = hostElement;
   }
 
-  setScores(scores) {
+  setScores(scores: TraitScores): am5radar.RadarChart | null {
     this.ensureChart();
 
-    const chartData =
-      typeof getTopScores === "function"
-        ? getTopScores(scores, 5)
-        : Object.entries(scores)
-            .slice(0, 5)
-            .map(([k, v]) => ({ category: k, value: v }));
+    const chartData: ChartDataPoint[] = getTopScores(scores, 5);
 
     if (this.xAxis) {
       this.xAxis.data.setAll(chartData);
@@ -211,21 +216,17 @@ export class ResultsChart {
     return this.chart;
   }
 
-  render(scores) {
+  render(scores: TraitScores): am5radar.RadarChart | null {
     this.setScores(scores);
     return this.chart;
   }
 
-  resize() {
+  resize(): void {
     if (!this.root) return;
-    if (typeof this.root.resize === "function") {
-      this.root.resize();
-      return;
-    }
-    window.dispatchEvent(new Event("resize"));
+    this.root.resize();
   }
 
-  dispose() {
+  dispose(): void {
     if (this.root) {
       try {
         this.root.dispose();
@@ -241,7 +242,10 @@ export class ResultsChart {
   }
 }
 
-export function createResultsChart(hostElement, scores) {
+export function createResultsChart(
+  hostElement: HTMLElement | null,
+  scores: TraitScores,
+): ResultsChart {
   const c = new ResultsChart(hostElement);
   c.render(scores);
   return c;

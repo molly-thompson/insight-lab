@@ -12,9 +12,15 @@ export const chartPalette = {
   accentC: 0x818cf8,
   accentD: 0x14b8a6,
   accentE: 0x7dd3fc,
-};
+} as const;
 
-export function getTraitAccent(trait, index = 0) {
+export interface RgbParts {
+  red: number;
+  green: number;
+  blue: number;
+}
+
+export function getTraitAccent(trait: unknown, index = 0): number {
   const palette = [
     chartPalette.accentA,
     chartPalette.accentB,
@@ -26,10 +32,10 @@ export function getTraitAccent(trait, index = 0) {
   for (let i = 0; i < String(trait).length; i++) {
     hash = (hash * 31 + String(trait).charCodeAt(i)) % 997;
   }
-  return palette[hash % palette.length];
+  return palette[hash % palette.length] ?? chartPalette.accentA;
 }
 
-export function hexToRgbParts(hexValue) {
+export function hexToRgbParts(hexValue: number | string): RgbParts {
   const value = Number(hexValue) || 0;
   return {
     red: (value >> 16) & 255,
@@ -38,7 +44,7 @@ export function hexToRgbParts(hexValue) {
   };
 }
 
-export function rgbaString(hexValue, alpha) {
+export function rgbaString(hexValue: number | string, alpha: number | string): string {
   const { red, green, blue } = hexToRgbParts(hexValue);
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }

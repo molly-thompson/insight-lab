@@ -4,7 +4,7 @@ import {
   findOptionForAnswer,
   getOptionId,
   getOptionText,
-} from "../assets/js/modules/utils/quiz-data-utils.js";
+} from "../assets/js/modules/utils/quiz-data-utils.ts";
 
 test("finds an option by ansId", () => {
   const question = {
@@ -13,7 +13,7 @@ test("finds an option by ansId", () => {
       { ansId: "b", text: "B" },
     ],
   };
-  assert.equal(findOptionForAnswer(question, "b").text, "B");
+  assert.equal(findOptionForAnswer(question, "b")?.text, "B");
   assert.equal(findOptionForAnswer(question, "missing"), undefined);
 });
 

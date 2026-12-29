@@ -1,10 +1,12 @@
-export function getPersonalityType(optionObj) {
+import type { DominantTraitResult, QuizOption, TraitScores } from "../types.ts";
+
+export function getPersonalityType(optionObj: QuizOption | null | undefined): string {
   if (!optionObj) return "Unknown";
   if (optionObj.type) return optionObj.type;
 
   const traits = optionObj.vals;
   if (traits && typeof traits === "object") {
-    let top = null;
+    let top: string | null = null;
     let topVal = -Infinity;
 
     for (const trait in traits) {
@@ -20,14 +22,14 @@ export function getPersonalityType(optionObj) {
   return "Unknown";
 }
 
-export function findDominantTrait(scores) {
+export function findDominantTrait(scores: TraitScores): DominantTraitResult {
   const entries = Object.entries(scores);
   if (entries.length === 0) {
     return { overall: "Balanced", winners: [] };
   }
 
   let max = -Infinity;
-  const winners = [];
+  const winners: string[] = [];
 
   for (const [, score] of entries) {
     if (score > max) max = score;
@@ -36,7 +38,7 @@ export function findDominantTrait(scores) {
     if (score === max) winners.push(trait);
   }
 
-  let overall = winners.length === 1 ? winners[0] : "Balanced";
+  let overall = winners.length === 1 ? (winners[0] ?? "Balanced") : "Balanced";
   if (overall === "Unknown" && entries.length > 1) {
     overall = "Balanced";
   }
@@ -44,7 +46,10 @@ export function findDominantTrait(scores) {
   return { overall, winners };
 }
 
-export function accumulateTraitScores(scores, optionObj) {
+export function accumulateTraitScores(
+  scores: TraitScores,
+  optionObj: QuizOption | null | undefined,
+): void {
   const traits = optionObj && optionObj.vals;
 
   if (traits && typeof traits === "object") {

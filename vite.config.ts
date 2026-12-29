@@ -82,13 +82,13 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["assets/js/**/*.js"],
+        files: ["assets/js/**/*.{js,ts}"],
         env: {
           browser: true,
         },
       },
       {
-        files: ["tests/**/*.mjs"],
+        files: ["tests/**/*.{mjs,ts}"],
         env: {
           node: true,
         },

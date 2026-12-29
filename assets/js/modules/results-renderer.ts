@@ -1,18 +1,19 @@
-import { escapeHtml, formatTraitLabel } from "./utils/string-utils.js";
+import { escapeHtml, formatTraitLabel } from "./utils/string-utils.ts";
 
-import { getTraitAccent, rgbaString } from "./utils/color-utils.js";
+import { getTraitAccent, rgbaString } from "./utils/color-utils.ts";
+import type { ResultsLayout, ResultsPayload, TraitRankStyle, TraitScores } from "./types.ts";
 
-export const RANK_STYLES = [
+export const RANK_STYLES: readonly [TraitRankStyle, TraitRankStyle, TraitRankStyle] = [
   { border: 0.42, base: 0.18, toneClass: "trait-chip--primary" },
   { border: 0.32, base: 0.14, toneClass: "trait-chip--secondary" },
   { border: 0.24, base: 0.1, toneClass: "trait-chip--tertiary" },
 ];
 
-export function getTraitRankStyle(index) {
-  return RANK_STYLES[index] ?? RANK_STYLES.at(-1);
+export function getTraitRankStyle(index: number): TraitRankStyle {
+  return RANK_STYLES[index] ?? RANK_STYLES[2];
 }
 
-function renderTopTraits(scores, limit = 3) {
+function renderTopTraits(scores: TraitScores, limit = 3): string {
   return Object.entries(scores)
     .sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
     .slice(0, limit)
@@ -34,7 +35,7 @@ function renderTopTraits(scores, limit = 3) {
     .join("");
 }
 
-function renderChartMeta() {
+function renderChartMeta(): string {
   return `
     <div class="results-chart-meta">
       <span class="results-chart-meta__label">Radar view</span>
@@ -43,7 +44,7 @@ function renderChartMeta() {
   `;
 }
 
-function renderChartPanel(slotId) {
+function renderChartPanel(slotId: string): string {
   return `
     <div class="results-panel results-panel--chart">
       ${renderChartMeta()}
@@ -52,7 +53,7 @@ function renderChartPanel(slotId) {
   `;
 }
 
-function renderTopTraitsPanel(scores, stacked = false) {
+function renderTopTraitsPanel(scores: TraitScores, stacked = false): string {
   return `
     <div class="results-panel results-panel--traits">
       <p class="results-eyebrow mb-2">Top traits</p>
@@ -62,13 +63,17 @@ function renderTopTraitsPanel(scores, stacked = false) {
 }
 
 export class ResultsRenderer {
-  constructor(containerElement) {
-    this.container = containerElement || document.getElementById("resultsContainer");
-    if (!this.container) throw new Error("Missing results container element");
+  readonly container: HTMLElement;
+
+  constructor(containerElement?: HTMLElement | null) {
+    const container = containerElement ?? document.getElementById("resultsContainer");
+    if (!container) throw new Error("Missing results container element");
+    this.container = container;
   }
 
-  render(resultsPayload) {
-    const scores = resultsPayload && resultsPayload.scores ? resultsPayload.scores : {};
+  render(resultsPayload?: Partial<ResultsPayload> | null): ResultsLayout {
+    const payload: Partial<ResultsPayload> = resultsPayload ?? {};
+    const scores = payload.scores ?? {};
 
     if (Object.keys(scores).length === 0) {
       this.container.innerHTML = renderEmptyState();
@@ -83,7 +88,7 @@ export class ResultsRenderer {
 
     const markup = `
       <section class="quiz-card results-card">
-        ${renderHeader(resultsPayload)}
+        ${renderHeader(payload)}
         <div class="results-layout-desktop d-none d-lg-block">
           <div class="row g-3 mt-2">
             <div class="col-12 col-lg-7">
@@ -131,7 +136,7 @@ export class ResultsRenderer {
   }
 }
 
-function renderHeader(resultsPayload) {
+function renderHeader(resultsPayload: Partial<ResultsPayload>): string {
   const overall = escapeHtml(resultsPayload.overall || "Balanced");
   return `
     <div class="results-header">
@@ -148,7 +153,7 @@ function renderHeader(resultsPayload) {
   `;
 }
 
-function renderEmptyState() {
+function renderEmptyState(): string {
   return `
     <section class="quiz-card results-card">
       <div class="results-header">
