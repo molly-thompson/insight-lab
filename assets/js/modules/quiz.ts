@@ -1,5 +1,7 @@
+import type { QuizQuestion } from "./types.ts";
+
 // quiz question data
-export const questions = [
+export const questions: QuizQuestion[] = [
   {
     id: 1,
     title: "Question 1",

@@ -8,13 +8,14 @@ import {
   getCurrentIndex,
   answerCurrentQuestion,
   getQuizState,
-} from "./modules/quiz-logic.js";
-import { presentResults } from "./modules/results.js";
-import { getOptionId, getOptionText } from "./modules/utils/quiz-data-utils.js";
-import { setHidden, toggleScreens } from "./modules/utils/dom-utils.js";
+} from "./modules/quiz-logic.ts";
+import { presentResults } from "./modules/results.ts";
+import { getOptionId, getOptionText } from "./modules/utils/quiz-data-utils.ts";
+import { setHidden, toggleScreens } from "./modules/utils/dom-utils.ts";
+import type { Question } from "./modules/types.ts";
 
 // small helper to get DOM elements
-function $id(id) {
+function $id(id: string): HTMLElement | null {
   return document.getElementById(id);
 }
 
@@ -62,7 +63,7 @@ if (startAssessmentButton) {
 
 document.addEventListener("quiz:restart", startAssessment);
 
-function updateProgress(index) {
+function updateProgress(index: number): void {
   const totalQuestions = getQuestionCount();
   if (!questionCounter || !progressBar || totalQuestions === 0) {
     return;
@@ -83,10 +84,9 @@ function startQuiz() {
   renderQuestion();
 }
 
-export function renderQuestionMarkup(question, currentIndex) {
+export function renderQuestionMarkup(question: Question, currentIndex: number): string {
   let optionsHtml = "";
-  for (let i = 0; i < question.options.length; i++) {
-    const option = question.options[i];
+  for (const [i, option] of question.options.entries()) {
     const ansId = getOptionId(option, `${question.id}_${i}`);
     const text = getOptionText(option);
     optionsHtml += `<button class="quiz-option btn btn-outline-primary w-100 text-start" data-ansid="${ansId}" data-index="${i}">${text}</button>`;
@@ -101,8 +101,11 @@ export function renderQuestionMarkup(question, currentIndex) {
   `;
 }
 
-export function bindOptionHandlers(main, onSelect) {
-  const buttons = main.querySelectorAll(".quiz-option");
+export function bindOptionHandlers(
+  main: HTMLElement,
+  onSelect: (ansId: string | undefined) => void,
+): void {
+  const buttons = main.querySelectorAll<HTMLButtonElement>(".quiz-option");
   for (const btn of buttons) {
     btn.addEventListener("click", () => {
       onSelect(btn.dataset.ansid);
@@ -115,7 +118,7 @@ export function bindOptionHandlers(main, onSelect) {
   }
 }
 
-function renderQuestion() {
+function renderQuestion(): void {
   const question = getCurrentQuestion();
   const main = $id("quiz-content");
   if (!main || !question) return;
@@ -125,13 +128,13 @@ function renderQuestion() {
   main.innerHTML = renderQuestionMarkup(question, currentIndex);
   bindOptionHandlers(main, handleAnswer);
 
-  const first = main.querySelector(".quiz-option");
+  const first = main.querySelector<HTMLButtonElement>(".quiz-option");
   if (first) first.focus();
 }
 
-function handleAnswer(ansId) {
+function handleAnswer(ansId: string | undefined): void {
   const result = answerCurrentQuestion(ansId);
-  if (result.next) {
+  if ("next" in result) {
     renderQuestion();
   } else {
     const { activeQuestions, userAnswers } = getQuizState();
