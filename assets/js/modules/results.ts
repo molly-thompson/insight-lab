@@ -1,21 +1,22 @@
-import { processResultsData } from "./results-data.js";
-import { ResultsRenderer } from "./results-renderer.js";
-import { createResultsChart } from "./results-chart.js";
-import { toggleScreens } from "./utils/dom-utils.js";
+import { processResultsData } from "./results-data.ts";
+import { ResultsRenderer } from "./results-renderer.ts";
+import { createResultsChart, type ResultsChart } from "./results-chart.ts";
+import { toggleScreens } from "./utils/dom-utils.ts";
+import type { ResultsInput, ResultsLayout, ResultsPayload, TraitScores } from "./types.ts";
 
 const DESKTOP_BREAKPOINT_QUERY = "(min-width: 992px)";
 
 export class ChartMountManager {
-  constructor() {
-    this.chartHost = null;
-    this.chartInstance = null;
-    this.mediaQueryList = null;
-    this.onViewportChange = null;
-    this.onMobileChartShown = null;
-    this.activeLayout = null;
-  }
+  chartHost: HTMLDivElement | null = null;
+  chartInstance: ResultsChart | null = null;
+  mediaQueryList: MediaQueryList | null = null;
+  onViewportChange: (() => void) | null = null;
+  onMobileChartShown: (() => void) | null = null;
+  activeLayout: ResultsLayout | null = null;
 
-  ensureChartHost() {
+  constructor() {}
+
+  ensureChartHost(): HTMLDivElement {
     if (this.chartHost) return this.chartHost;
 
     const host = document.createElement("div");
@@ -25,7 +26,7 @@ export class ChartMountManager {
     return host;
   }
 
-  detachLayoutListeners() {
+  detachLayoutListeners(): void {
     if (this.mediaQueryList && this.onViewportChange) {
       if (typeof this.mediaQueryList.removeEventListener === "function") {
         this.mediaQueryList.removeEventListener("change", this.onViewportChange);
@@ -46,13 +47,13 @@ export class ChartMountManager {
     this.onMobileChartShown = null;
   }
 
-  getActiveChartSlot(layout) {
+  getActiveChartSlot(layout: ResultsLayout): HTMLElement | null {
     const useDesktop =
       this.mediaQueryList?.matches === true || window.matchMedia(DESKTOP_BREAKPOINT_QUERY).matches;
     return useDesktop ? layout.chartDesktopSlot : layout.chartMobileSlot;
   }
 
-  mountChartHost(layout) {
+  mountChartHost(layout: ResultsLayout): void {
     const activeSlot = this.getActiveChartSlot(layout);
     const host = this.ensureChartHost();
     if (!activeSlot) return;
@@ -61,7 +62,7 @@ export class ChartMountManager {
     }
   }
 
-  bindLayoutListeners(layout) {
+  bindLayoutListeners(layout: ResultsLayout): void {
     this.detachLayoutListeners();
     this.activeLayout = layout;
     this.mediaQueryList = window.matchMedia(DESKTOP_BREAKPOINT_QUERY);
@@ -87,7 +88,7 @@ export class ChartMountManager {
     }
   }
 
-  mount(layout, scores) {
+  mount(layout: ResultsLayout, scores: TraitScores): void {
     this.detachLayoutListeners();
     if (!layout.chartDesktopSlot && !layout.chartMobileSlot) {
       this.unmount();
@@ -108,7 +109,7 @@ export class ChartMountManager {
     this.chartInstance.resize();
   }
 
-  unmount() {
+  unmount(): void {
     this.detachLayoutListeners();
     if (this.chartHost?.parentElement) {
       this.chartHost.remove();
@@ -118,7 +119,12 @@ export class ChartMountManager {
 
 const chartMountManager = new ChartMountManager();
 
-export function presentResults(resultsInput = {}) {
+export interface PresentResultsOutput {
+  container: HTMLElement;
+  resultsPayload: ResultsPayload;
+}
+
+export function presentResults(resultsInput: ResultsInput = {}): PresentResultsOutput {
   const quizScreen = document.getElementById("quiz-screen");
   const quizProgressContainer = document.getElementById("quiz-progress-container");
   const resultsSection = document.getElementById("results");

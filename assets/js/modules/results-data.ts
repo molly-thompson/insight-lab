@@ -1,14 +1,25 @@
 // Any functionality related to results-data processing
 
-import { findOptionForAnswer, getOptionText } from "./utils/quiz-data-utils.js";
-import { accumulateTraitScores, findDominantTrait, getPersonalityType } from "./utils/scoring.js";
+import { findOptionForAnswer, getOptionText } from "./utils/quiz-data-utils.ts";
+import { accumulateTraitScores, findDominantTrait, getPersonalityType } from "./utils/scoring.ts";
+import type {
+  ChartDataPoint,
+  ProcessedAnswer,
+  Question,
+  ResultsPayload,
+  TraitScores,
+} from "./types.ts";
 
-export function processResultsData(questions, selectedAnswers) {
-  const scores = {};
-  const answers = [];
+export function processResultsData(
+  questions: readonly Question[],
+  selectedAnswers: ReadonlyArray<string | undefined>,
+): ResultsPayload {
+  const scores: TraitScores = {};
+  const answers: ProcessedAnswer[] = [];
 
   for (let i = 0; i < questions.length; i++) {
     const question = questions[i];
+    if (!question) continue;
     const selectedAnsId = selectedAnswers[i];
 
     const optionObj = findOptionForAnswer(question, selectedAnsId);
@@ -33,7 +44,7 @@ export function processResultsData(questions, selectedAnswers) {
   };
 }
 
-export function getTopScores(scores, limit = 5) {
+export function getTopScores(scores: TraitScores, limit = 5): ChartDataPoint[] {
   return Object.entries(scores)
     .sort(([, scoreA], [, scoreB]) => scoreB - scoreA)
     .slice(0, limit)
