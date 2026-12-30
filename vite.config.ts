@@ -1,9 +1,22 @@
+import path from "node:path";
 import { defineConfig } from "vite-plus";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  test: {},
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "./src"),
+    },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./tests/setup.ts"],
+    globals: false,
+  },
   fmt: {
-    ignorePatterns: ["README.md", "assets/favicon/site.webmanifest"],
+    ignorePatterns: ["README.md", "public/favicon/site.webmanifest"],
   },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
@@ -82,15 +95,16 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["assets/js/**/*.{js,ts}"],
+        files: ["src/**/*.{ts,tsx}"],
         env: {
           browser: true,
         },
       },
       {
-        files: ["tests/**/*.{mjs,ts}"],
+        files: ["tests/**/*.{mjs,ts,tsx}"],
         env: {
           node: true,
+          browser: true,
         },
       },
     ],
